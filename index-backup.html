@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chioma's Mission Control</title>
+<style>
+*{box-sizing:border-box}
+:root{--purple:#7843ad;--light:#f7f3fc;--card:#fff;--ink:#302344;--muted:#9688a5}
+body{margin:0;font-family:Segoe UI,sans-serif;background:var(--light);color:var(--ink)}
+body.dark{--light:#191522;--card:#282134;--ink:#f4edff;--muted:#b7a8c9}
+.app{display:flex;min-height:100vh}
+aside{width:235px;background:#302044;color:white;padding:28px 18px;flex-shrink:0}
+.logo{font-size:19px;font-weight:bold;margin-bottom:35px}
+.logo span{color:#d5aaff}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:#e9dcf7;padding:13px;border-radius:10px;margin:6px 0}
+nav button.active,nav button:hover{background:#7843ad;color:white}
+main{flex:1;padding:30px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+h1{margin:0;font-size:27px}
+h2{font-size:19px;margin-top:0}
+p{color:var(--muted)}
+.panel{background:var(--card);padding:22px;border-radius:16px;margin-bottom:20px;box-shadow:0 4px 20px #39204c0c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.stat strong{font-size:27px;color:var(--purple);display:block;margin-top:8px}
+.progress{height:12px;background:#eee5f6;border-radius:20px;overflow:hidden;margin:15px 0}
+#progressBar{height:100%;width:0;background:var(--purple);transition:.3s}
+form{display:flex;gap:9px;flex-wrap:wrap}
+input,select{padding:12px;border:1px solid #ded3e9;border-radius:9px;background:var(--card);color:var(--ink);font:inherit}
+form input{flex:1;min-width:180px}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--purple);color:white;cursor:pointer;font:inherit}
+button:hover{opacity:.85}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.filters button{background:#eee5f6;color:#563477}
+.filters button.active{background:var(--purple);color:white}
+.task{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #eee8f4}
+.task input{width:18px;min-width:18px}
+.task-info{flex:1;overflow-wrap:anywhere}
+.task-info small{display:block;color:var(--muted);margin-top:4px}
+.completed .task-name{text-decoration:line-through;color:var(--muted)}
+.delete{background:#fce9ee;color:#b33d59}
+.edit{background:#eee5f6;color:#60398a}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.page{display:none}.page.active{display:block}
+#dateInput{max-width:190px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0}
+@media(max-width:700px){
+.app{display:block}aside{width:100%;padding:16px}
+.logo{margin-bottom:12px}nav{display:flex;overflow-x:auto;gap:5px}
+nav button{white-space:nowrap;width:auto;margin:0}
+main{padding:18px}.stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="logo">💜 CHIOMA'S <span>MISSION CONTROL</span></div>
+ <nav>
+  <button class="active" data-page="dashboard">🏠 Dashboard</button>
+  <button data-page="tasks">☑️ My Tasks</button>
+  <button data-page="planner">📅 Weekly Planner</button>
+  <button data-page="history">🏆 History</button>
+  <button data-page="settings">⚙️ Settings</button>
+ </nav>
+</aside>
+
+<main>
+<header>
+ <div>
+  <h1 id="pageTitle">Dashboard</h1>
+  <p id="today"></p>
+ </div>
+ <button id="themeButton">🌙 Dark mode</button>
+</header>
+
+<section id="dashboard" class="page active">
+ <div class="panel">
+  <h2>Welcome back, Chioma! ✨</h2>
+  <p>Small steps every day create big results. Keep going!</p>
+ </div>
+ <div class="stats">
+  <div class="panel stat">Total missions<strong id="totalCount">0</strong></div>
+  <div class="panel stat">Completed<strong id="doneCount">0</strong></div>
+  <div class="panel stat">Still pending<strong id="pendingCount">0</strong></div>
+ </div>
+ <div class="panel">
+  <strong>Today's progress</strong>
+  <strong id="progressText" style="float:right">0%</strong>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p id="progressCount">0 of 0 missions completed</p>
+ </div>
+ <div class="panel">
+  <h2>Today's missions</h2>
+  <div id="todayTasks"></div>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <div class="panel">
+  <h2>✨ Add a new mission</h2>
+  <form id="taskForm">
+   <input id="taskInput" placeholder="What do you want to accomplish?" required>
+   <select id="category">
+    <option>Academics</option><option>DevOps</option>
+    <option>Online Income</option><option>Business</option>
+    <option>Content Creation</option><option>Remote Jobs</option>
+    <option>Personal</option>
+   </select>
+   <input id="dateInput" type="date">
+   <button type="submit">+ Add mission</button>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>My missions</h2>
+  <div class="filters">
+   <button class="active" data-filter="all">All</button>
+   <button data-filter="pending">Pending</button>
+   <button data-filter="completed">Completed</button>
+  </div>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<section id="planner" class="page">
+ <div class="panel">
+  <h2>📅 Weekly Planner</h2>
+  <p>Your missions organised by the days they are due.</p>
+  <div id="weekList"></div>
+ </div>
+</section>
+
+<section id="history" class="page">
+ <div class="panel">
+  <h2>🏆 Completed missions</h2>
+  <p>Look how far you've come!</p>
+  <div id="historyList"></div>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <div class="panel">
+  <h2>⚙️ Settings</h2>
+  <div class="setting-row">
+   <span>Dark mode</span>
+   <button id="themeSetting">Switch theme</button>
+  </div>
+  <div class="setting-row">
+   <span>Clear all missions</span>
+   <button id="clearButton" class="delete">Clear missions</button>
+  </div>
+  <p>Your missions are saved in this browser on this device.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date().toISOString().slice(0,10);
+let tasks = JSON.parse(localStorage.getItem("chiomaTasks") || "[]");
+let filter = "all";
+
+$("today").textContent = new Date().toLocaleDateString(undefined,{
+ weekday:"long",year:"numeric",month:"long",day:"numeric"
+});
+
+function save(){
+ localStorage.setItem("chiomaTasks",JSON.stringify(tasks));
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ const titles={dashboard:"Dashboard",tasks:"My Tasks",planner:"Weekly Planner",history:"Mission History",settings:"Settings"};
+ $("pageTitle").textContent=titles[page];
+ render();
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>showPage(button.dataset.page));
+});
+
+function makeTask(task){
+ const item=document.createElement("div");
+ item.className="task"+(task.done?" completed":"");
+
+ const check=document.createElement("input");
+ check.type="checkbox";
+ check.checked=task.done;
+ check.addEventListener("change",()=>{
+  task.done=check.checked;
+  task.completedAt=task.done?new Date().toISOString():null;
+  save();render();
+ });
+
+ const info=document.createElement("div");
+ info.className="task-info";
+ const name=document.createElement("span");
+ name.className="task-name";
+ name.textContent=task.name;
+ const small=document.createElement("small");
+ small.textContent=task.category+" • "+(task.date||"No due date");
+ info.append(name,small);
+
+ const edit=document.createElement("button");
+ edit.className="edit";
+ edit.textContent="Edit";
+ edit.addEventListener("click",()=>{
+  const newName=prompt("Edit your mission:",task.name);
+  if(newName===null)return;
+  if(newName.trim())task.name=newName.trim();
+  const newCategory=prompt("Category:",task.category);
+  if(newCategory&&newCategory.trim())task.category=newCategory.trim();
+  save();render();
+ });
+
+ const remove=document.createElement("button");
+ remove.className="delete";
+ remove.textContent="Delete";
+ remove.addEventListener("click",()=>{
+  if(confirm("Delete this mission?")){
+   tasks=tasks.filter(t=>t.id!==task.id);
+   save();render();
+  }
+ });
+
+ item.append(check,info,edit,remove);
+ return item;
+}
+
+function fillList(element,list,message){
+ element.innerHTML="";
+ if(!list.length){
+  element.innerHTML='<div class="empty">'+message+'</div>';
+  return;
+ }
+ list.forEach(task=>element.appendChild(makeTask(task)));
+}
+
+function render(){
+ const done=tasks.filter(t=>t.done).length;
+ const pending=tasks.length-done;
+ const percent=tasks.length?Math.round(done/tasks.length*100):0;
+
+ $("totalCount").textContent=tasks.length;
+ $("doneCount").textContent=done;
+ $("pendingCount").textContent=pending;
+ $("progressText").textContent=percent+"%";
+ $("progressBar").style.width=percent+"%";
+ $("progressCount").textContent=done+" of "+tasks.length+" missions completed";
+
+ fillList($("todayTasks"),tasks.filter(t=>t.date===today),"No missions due today. Enjoy your day or add a mission!");
+ const visible=tasks.filter(t=>filter==="all"||(filter==="pending"&&!t.done)||(filter==="completed"&&t.done));
+ fillList($("taskList"),visible,"No missions here yet. Add one above!");
+
+ const start=new Date();
+ const day=start.getDay();
+ start.setDate(start.getDate()-(day===0?6:day-1));
+ const weekEnd=new Date(start);
+ weekEnd.setDate(start.getDate()+6);
+ const weekly=tasks.filter(t=>{
+  if(!t.date)return false;
+  const d=new Date(t.date+"T12:00:00");
+  return d>=start&&d<=weekEnd;
+ });
+ $("weekList").innerHTML="";
+ for(let i=0;i<7;i++){
+  const d=new Date(start);
+  d.setDate(start.getDate()+i);
+  const key=d.toISOString().slice(0,10);
+  const section=document.createElement("div");
+  section.innerHTML="<h3>"+d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})+"</h3>";
+  const dayTasks=weekly.filter(t=>t.date===key);
+  if(dayTasks.length)dayTasks.forEach(t=>section.appendChild(makeTask(t)));
+  else{
+   const empty=document.createElement("p");
+   empty.textContent="No missions planned.";
+   section.appendChild(empty);
+  }
+  $("weekList").appendChild(section);
+ }
+ fillList($("historyList"),tasks.filter(t=>t.done),"Your completed missions will appear here. Keep going!");
+}
+
+$("taskForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("taskInput").value.trim();
+ if(!name)return;
+ tasks.push({
+  id:Date.now(),name,category:$("category").value,
+  date:$("dateInput").value||today,done:false
+ });
+ save();
+ $("taskInput").value="";
+ $("dateInput").value="";
+ render();
+});
+
+document.querySelectorAll("[data-filter]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  filter=button.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+ });
+});
+
+function toggleTheme(){
+ document.body.classList.toggle("dark");
+ const dark=document.body.classList.contains("dark");
+ localStorage.setItem("chiomaDark",dark?"yes":"no");
+ $("themeButton").textContent=dark?"☀️ Light mode":"🌙 Dark mode";
+}
+if(localStorage.getItem("chiomaDark")==="yes"){
+ document.body.classList.add("dark");
+ $("themeButton").textContent="☀️ Light mode";
+}
+$("themeButton").addEventListener("click",toggleTheme);
+$("themeSetting").addEventListener("click",toggleTheme);
+
+$("clearButton").addEventListener("click",()=>{
+ if(confirm("Are you sure you want to delete ALL missions?")){
+  tasks=[];
+  save();render();
+ }
+});
+
+render();
+</script>
+</body>
+</html>
